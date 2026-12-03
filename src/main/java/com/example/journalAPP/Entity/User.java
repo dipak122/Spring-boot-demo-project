@@ -25,4 +25,5 @@ public class User {
     private String password;
     @DBRef
     private List<JournalEntry> journalEntryList=new ArrayList<>(); // it will be like a foriegn key
+    private List<String> roles;
 }

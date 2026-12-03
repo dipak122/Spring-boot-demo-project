@@ -62,5 +62,10 @@ public class UserController {
         journalEntryService.saveEntry(journalEntryObj,username);
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);
     }
+    @DeleteMapping("{Id}")
+    public ResponseEntity<?> deleteUser(@PathVariable ObjectId Id){
+        userService.deleteById(Id);
+        return new ResponseEntity<>(HttpStatus.OK);
+    }
 
 }
