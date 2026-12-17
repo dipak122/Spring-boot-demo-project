@@ -4,6 +4,8 @@ import com.example.journalAPP.Entity.JournalEntry;
 import com.example.journalAPP.Entity.User;
 import com.example.journalAPP.Repository.JournalEntryRepository;
 import org.bson.types.ObjectId;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,14 +26,15 @@ public class JournalEntryService {
 
     @Transactional
     public void  saveEntry(JournalEntry journalEntry, String username){
-        try{User user=userService.findByUserName(username);
+        try{
+            User user=userService.findByUserName(username);
             JournalEntry saved = journalEntryRepository.save(journalEntry);
             user.getJournalEntryList().add(saved);
-//            user.setUserName(null);
-            userService.saveEntry(user);
+            userService.saveUserOnly(user);
         }
         catch(Exception e){
-            System.out.println(e);
+//            System.out.println(e);
+//            logger.info("hahahahahahahahahhahahah");
             throw new RuntimeException("An error has occured while saving entry ",e);
         }
 
@@ -52,10 +55,22 @@ public class JournalEntryService {
         return journalEntryRepository.existsById(String.valueOf(myid));
     }
 
-    public void deleteById(ObjectId id,String username){
-        User user=userService.findByUserName(username);
-        user.getJournalEntryList().removeIf( s -> s.getId().equals(id));
-        userService.saveEntry(user);
-        journalEntryRepository.deleteById(String.valueOf(id));
+    @Transactional
+    public boolean deleteById(ObjectId id,String username){
+        boolean removed=false;
+        try{
+            User user=userService.findByUserName(username);
+            removed= user.getJournalEntryList().removeIf( s -> s.getId().equals(id));
+            if(removed) {
+                userService.saveUserOnly(user);
+                journalEntryRepository.deleteById(String.valueOf(id));
+            }
+
+        } catch (Exception e) {
+            System.out.println(e);
+            throw new RuntimeException("An error had occured",e);
+        }
+        return removed;
+
     }
 }

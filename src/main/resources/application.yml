@@ -1,0 +1,28 @@
+spring:
+  application:
+    name:journalAPP
+  jackson:
+    mapper:
+      accept-case-insensitive-properties:true
+  data:
+    mongodb:
+      uri:mongodb+srv://dipak_z:jrNiaduKOfDM6UFG@cluster0.0clir8u.mongodb.net/
+      database:journalDB
+      auto-index-creation:true
+
+#logging:
+#  level:
+#    root: OFF
+#logging:
+#  level:
+#    com:
+#      example:
+#        journalAPP: ERROR
+
+#server:
+#  port: 8081
+#  servlet:
+#    context-path:/journal
+
+#command line argument like : java -jar filename.jar --server.port=9090
+#command line argument has more percedence then properties file. and properties files have more precedence then yml file

@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>UserServiceTests.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">UserServiceTests.testFindByUserName1 Coverage Results</a> &gt; <a href="index.source.html" class="el_package">com.example.journalAPP.service</a> &gt; <span class="el_source">UserServiceTests.java</span></div><h1>UserServiceTests.java</h1><pre class="source lang-java linenums">package com.example.journalAPP.service;
+
+import com.example.journalAPP.Entity.User;
+import com.example.journalAPP.Repository.UserRepository;
+import com.example.journalAPP.Service.UserService;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ArgumentsSource;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+@SpringBootTest
+<span class="fc" id="L18">public class UserServiceTests {</span>
+
+    @Autowired
+    private UserRepository userRepository;
+    @Autowired
+    private UserService userService;
+
+    @ParameterizedTest
+    @ArgumentsSource(UserArgumentProvider.class)
+    public void testUserCred(User user){
+<span class="nc" id="L28">        assertTrue(userService.saveEntry(user));</span>
+<span class="nc" id="L29">    }</span>
+
+    @Disabled
+    @Test
+    public void testFindByUserName(){
+<span class="nc" id="L34">        assertEquals(4,2+2);</span>
+<span class="nc" id="L35">        assertTrue(5&gt;2);</span>
+<span class="nc" id="L36">        assertNotNull(userRepository.findByUserName(&quot;dipak&quot;));</span>
+<span class="nc" id="L37">    }</span>
+
+//@CsvSource({
+//        &quot;ram&quot;,
+//        &quot;shyam&quot;,
+//        &quot;dipak&quot;
+//})
+@ParameterizedTest
+@ValueSource(strings = {
+        &quot;ram&quot;,
+        &quot;shyam&quot;,
+        &quot;dipak&quot;
+})
+    public void testFindByUserName1(String name){
+<span class="fc" id="L51">        assertEquals(4,2+2);</span>
+<span class="fc" id="L52">        assertTrue(5&gt;2);</span>
+<span class="fc" id="L53">        assertNotNull(userRepository.findByUserName(name));</span>
+<span class="fc" id="L54">    }</span>
+
+    @ParameterizedTest
+    @CsvSource({
+            &quot;1,2,-1&quot;,
+            &quot;100,20,80&quot;,
+            &quot;20,5,6&quot;
+    })
+    public void test(int expected,int b, int a){
+<span class="nc" id="L63">        assertEquals(expected,a+b);</span>
+<span class="nc" id="L64">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

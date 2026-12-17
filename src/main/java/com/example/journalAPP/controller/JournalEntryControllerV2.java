@@ -8,10 +8,13 @@ import org.bson.types.ObjectId;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
 import java.util.*;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/journal")
@@ -22,18 +25,21 @@ public class JournalEntryControllerV2 {
     @Autowired
     private UserService userService;
 
-    public JournalEntryControllerV2(){
-       System.out.println("I am in JournalEntryControllerV2 constructor");
+    public JournalEntryControllerV2() {
+        System.out.println("I am in JournalEntryControllerV2 constructor");
     }
 
-    @GetMapping("/{username}")
-    public ResponseEntity<?> getAllJournalEntriesOfUser(@PathVariable String username){
-        User user=userService.findByUserName(username);
-        List<JournalEntry> allList=user.getJournalEntryList();
-        if(!allList.isEmpty())return new ResponseEntity<>(allList,HttpStatus.FOUND);
+    @GetMapping("/getuser")
+    public ResponseEntity<?> getAllJournalEntriesOfUser() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String username = authentication.getName();
+        User user = userService.findByUserName(username);
+        List<JournalEntry> allList = user.getJournalEntryList();
+        if (!allList.isEmpty()) return new ResponseEntity<>(allList, HttpStatus.FOUND);
         return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
     }
-//    No longer needed because journal entry will be dependent on user
+
+    //    No longer needed because journal entry will be dependent on user
 //    @PostMapping
 //    public ResponseEntity<JournalEntry> createJournalEntry(@RequestBody JournalEntry j){
 //        try {
@@ -46,31 +52,28 @@ public class JournalEntryControllerV2 {
 //
 //    }
     @GetMapping
-    public ResponseEntity<List<JournalEntry>> getALL(){
-        if(journalEntryService.getAll().isEmpty()){
-         return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+    public ResponseEntity<List<JournalEntry>> getALL() {
+        if (journalEntryService.getAll().isEmpty()) {
+            return new ResponseEntity<>(HttpStatus.NO_CONTENT);
         }
-        return new ResponseEntity<>(journalEntryService.getAll(),HttpStatus.OK);
+        return new ResponseEntity<>(journalEntryService.getAll(), HttpStatus.OK);
     }
 
 
     @GetMapping("/id/{myid}")
-    public ResponseEntity<Optional<JournalEntry>> getJournalEntryByID(@PathVariable ObjectId myid){
-        Optional<JournalEntry> journalEntry = journalEntryService.getById(myid);
-        if(journalEntry.isPresent()){
-            return new ResponseEntity<>(journalEntry,HttpStatus.FOUND);
-        }else{
-            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+    public ResponseEntity<Optional<JournalEntry>> getJournalEntryByID(@PathVariable ObjectId myid) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String username = authentication.getName();
+        User user = userService.findByUserName(username);
+        List<JournalEntry> collect = user.getJournalEntryList().stream().filter(x -> x.getId().equals(myid)).collect(Collectors.toList());
+        if (!collect.isEmpty()) {
+            Optional<JournalEntry> journalEntry = journalEntryService.getById(myid);
+            if (journalEntry.isPresent()) {
+                return new ResponseEntity<>(journalEntry, HttpStatus.FOUND);
+            }
         }
-    }
-    @GetMapping("/id_/{myid}")
-    public ResponseEntity<Boolean>  isThisJournalEntryExistById(@PathVariable ObjectId myid){
-        Boolean journalEntry = journalEntryService.isThisExist(myid);
-        if(journalEntry){
-            return new ResponseEntity<>(journalEntry,HttpStatus.FOUND);
-        }else{
-            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
-        }
+        return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+
     }
 
 //    This is not valid as journal entries is depended on user
@@ -85,24 +88,49 @@ public class JournalEntryControllerV2 {
 //        }
 //    }
 
-    @DeleteMapping("/id/{username}/{myid}")
-    public ResponseEntity<Optional<JournalEntry>>  deleteJournalEntryById(@PathVariable ObjectId myid,@PathVariable String username) {
-      journalEntryService.deleteById(myid,username);
+    @DeleteMapping("/id/{myid}")
+    public ResponseEntity<Optional<JournalEntry>> deleteJournalEntryById(@PathVariable ObjectId myid) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String username = authentication.getName();
+        if (journalEntryService.deleteById(myid, username))
             return new ResponseEntity<>(HttpStatus.OK);
+        else {
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        }
 
     }
 
-    @PutMapping("/id/{id}")
-    public ResponseEntity<JournalEntry> updateJournalEntry(@PathVariable ObjectId id,@RequestBody JournalEntry newEntry){
-JournalEntry old=journalEntryService.getById(id).orElse(null);
-if(old!=null){
-    old.setTitle(newEntry.getTitle()!=null && !newEntry.getTitle().isEmpty() ? newEntry.getTitle() : old.getTitle());
-    old.setContent(newEntry.getContent()!=null && newEntry.getContent().isEmpty() ? old.getContent() : newEntry.getContent());
-}
-else{
-    return new ResponseEntity<>(HttpStatus.NOT_FOUND);
-}
-journalEntryService.saveEntry(old);
-        return new ResponseEntity<>(old,HttpStatus.OK);
+    @PostMapping
+    public ResponseEntity<?> createEntry(@RequestBody JournalEntry myEntry) {
+        try {
+            Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+            String username = authentication.getName();
+            journalEntryService.saveEntry(myEntry, username);
+            return new ResponseEntity<>(HttpStatus.OK);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+
     }
+
+    @PutMapping("/id/{myid}")
+    public ResponseEntity<?> updateJournalEntry(@PathVariable ObjectId myid, @RequestBody JournalEntry newEntry) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String username = authentication.getName();
+        User user = userService.findByUserName(username);
+        List<JournalEntry> collect = user.getJournalEntryList().stream().filter(x -> x.getId().equals(myid)).collect(Collectors.toList());
+        if (!collect.isEmpty()) {
+            Optional<JournalEntry> journalEntry = journalEntryService.getById(myid);
+            if (journalEntry.isPresent()) {
+                JournalEntry old = journalEntry.get();
+                System.out.println(old);
+                old.setTitle(newEntry.getTitle() != null && !newEntry.getTitle().isEmpty() ? newEntry.getTitle() : old.getTitle());
+                old.setContent(newEntry.getContent() != null && newEntry.getContent().isEmpty() ? old.getContent() : newEntry.getContent());
+                journalEntryService.saveEntry(old);
+                return new ResponseEntity<>(old, HttpStatus.OK);
+            }
+        }
+        return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+    }
+
 }

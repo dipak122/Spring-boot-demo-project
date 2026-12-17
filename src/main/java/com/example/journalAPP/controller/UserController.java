@@ -2,6 +2,7 @@ package com.example.journalAPP.controller;
 
 import com.example.journalAPP.Entity.JournalEntry;
 import com.example.journalAPP.Entity.User;
+import com.example.journalAPP.Repository.UserRepository;
 import com.example.journalAPP.Service.JournalEntryService;
 import com.example.journalAPP.Service.UserService;
 import lombok.Getter;
@@ -9,6 +10,8 @@ import org.bson.types.ObjectId;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
@@ -25,40 +28,21 @@ public class UserController {
     private UserService userService;
     @Autowired
     private JournalEntryService journalEntryService;
-    private final PasswordEncoder passwordEncoder =new BCryptPasswordEncoder();
-
+    @Autowired
+    private UserRepository userRepository;
 
     public UserController() {
         System.out.println("I am in UserController constructor");
     }
 
-    @GetMapping
-    public List<User> getAllUser(){
-        return userService.getAll();
-    }
-
-    @PostMapping
-    public void createUser(@RequestBody User user){
-        user.setPassword(passwordEncoder.encode(user.getPassword()));
-        user.setRoles(Arrays.asList("USER"));
-        userService.saveEntry(user);
-//        return user;
-    }
-
-    public User createNewUser(@RequestBody User user){
-        userService.saveEntry(user);
-        return user;
-    }
-
-    @PutMapping("/{username}")
-    public ResponseEntity<?> UpdateUser(@RequestBody User user,@PathVariable String username){
+    @PutMapping
+    public ResponseEntity<?> UpdateUser(@RequestBody User user){
+        Authentication authentication= SecurityContextHolder.getContext().getAuthentication();
+        String username = authentication.getName();
         User userInDB = userService.findByUserName(username);
-        if(userInDB!=null){
             userInDB.setUserName(!user.getUserName().equals(username) ?  user.getUserName(): username);
             userInDB.setPassword(user.getPassword());
             userService.saveEntry(userInDB);
-        }
-
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);
     }
     @GetMapping("/{username}")
@@ -74,9 +58,10 @@ public class UserController {
         journalEntryService.saveEntry(journalEntryObj,username);
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);
     }
-    @DeleteMapping("{Id}")
-    public ResponseEntity<?> deleteUser(@PathVariable ObjectId Id){
-        userService.deleteById(Id);
+    @DeleteMapping()
+    public ResponseEntity<?> deleteUser(){
+        Authentication authentication= SecurityContextHolder.getContext().getAuthentication();
+        userRepository.deleteByUserName(authentication.getName());
         return new ResponseEntity<>(HttpStatus.OK);
     }
 

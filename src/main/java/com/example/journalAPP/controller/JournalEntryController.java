@@ -8,11 +8,9 @@ import java.util.*;
 @RestController
 @RequestMapping("/_journal")
 public class JournalEntryController {
-    private static final Logger log = LoggerFactory.getLogger(JournalEntryController.class);
 
     public  JournalEntryController(){
        System.out.println("I am in JournalEntryController constructor");
-//       addSomeValues();
        System.out.println(journalEntries.values());
     }
     private Map<Long, JournalEntry> journalEntries=new HashMap<>();
