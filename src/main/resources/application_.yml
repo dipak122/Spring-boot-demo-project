@@ -1,14 +1,14 @@
-spring:
-  application:
-    name:journalAPP
-  jackson:
-    mapper:
-      accept-case-insensitive-properties:true
-  data:
-    mongodb:
-      uri:mongodb+srv://dipak_z:jrNiaduKOfDM6UFG@cluster0.0clir8u.mongodb.net/
-      database:journalDB
-      auto-index-creation:true
+#spring:
+#  application:
+#    name:journalAPP
+#  jackson:
+#    mapper:
+#      accept-case-insensitive-properties:true
+#  data:
+#    mongodb:
+#      uri:mongodb+srv://dipak_z:jrNiaduKOfDM6UFG@cluster0.0clir8u.mongodb.net/
+#      database:journalDB
+#      auto-index-creation:true
 
 #logging:
 #  level:

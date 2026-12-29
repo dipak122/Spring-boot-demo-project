@@ -5,6 +5,8 @@ import com.example.journalAPP.Entity.User;
 import com.example.journalAPP.Repository.UserRepository;
 import com.example.journalAPP.Service.JournalEntryService;
 import com.example.journalAPP.Service.UserService;
+import com.example.journalAPP.Service.WeatherService;
+import com.example.journalAPP.api.resource.WeatherResponse;
 import lombok.Getter;
 import org.bson.types.ObjectId;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,6 +32,9 @@ public class UserController {
     private JournalEntryService journalEntryService;
     @Autowired
     private UserRepository userRepository;
+
+    @Autowired
+    private WeatherService weatherService;
 
     public UserController() {
         System.out.println("I am in UserController constructor");
@@ -63,6 +68,17 @@ public class UserController {
         Authentication authentication= SecurityContextHolder.getContext().getAuthentication();
         userRepository.deleteByUserName(authentication.getName());
         return new ResponseEntity<>(HttpStatus.OK);
+    }
+
+    @GetMapping
+    public ResponseEntity<?>  weather(){
+        Authentication authentication= SecurityContextHolder.getContext().getAuthentication();
+        WeatherResponse weatherResponse=weatherService.getWeather("Mumbai");
+        String greetings="";
+        if(weatherResponse!=null){
+            greetings= ", Weather feels like  i am in "+weatherResponse.getLocation().getCountry();
+        }
+        return new ResponseEntity<>("Hi "+ authentication.getName()+greetings, HttpStatus.OK);
     }
 
 }

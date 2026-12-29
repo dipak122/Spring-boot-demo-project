@@ -14,21 +14,25 @@ public class PublicController {
     public PublicController() {
         System.out.println("I am in health check");
     }
+
     @Autowired
     private UserService userService;
 
     @GetMapping("/health-check")
-    public String healthCheck(){
-        return "OK".toLowerCase() ;
+    public String healthCheck() {
+        return "OK".toLowerCase();
     }
+
     @GetMapping
-    public List<User> getAllUser(){
+    public List<User> getAllUser() {
         return userService.getAll();
     }
 
 
     @PostMapping("/create-user")
-    public void createUser(@RequestBody User user){
+    public void createUser(@RequestBody User user) {
         userService.saveEntry(user);
     }
+
+
 }
